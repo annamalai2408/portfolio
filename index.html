@@ -57,6 +57,14 @@
     <main>
         <!-- Hero Section -->
         <section id="hero" class="hero">
+            <div class="hero-particles" aria-hidden="true">
+                <span class="hero-particle p-1"></span>
+                <span class="hero-particle p-2"></span>
+                <span class="hero-particle p-3"></span>
+                <span class="hero-particle p-4"></span>
+                <span class="hero-particle p-5"></span>
+                <span class="hero-particle p-6"></span>
+            </div>
             <div class="container hero-grid">
                 <div class="hero-content animate-on-scroll">
                     <div class="hero-tag">
@@ -81,22 +89,10 @@
                     </div>
                 </div>
                 <div class="hero-art-container animate-on-scroll">
+                    <div class="hero-photo-glow" aria-hidden="true"></div>
                     <div class="hero-art-wrapper">
                         <div class="hero-art-inner">
-                            <img src="assets/ai_hero.png" alt="Futuristic AI and Data Science Concept Design" class="hero-image" id="hero-visual">
-                        </div>
-                    </div>
-                    <div class="tech-orbits">
-                        <!-- Orbit Nodes -->
-                        <div class="tech-node node-1" title="Data Flow">
-                            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 5.636l-3.536 3.536m0 0L11.293 5.636m3.535 3.536L18.364 12.7m-7.071-7.07L7.757 9.17m0 0L4.222 5.636m3.535 3.536L4.222 12.7m7.071 0l3.536-3.536m0 0l3.535 3.536M7.757 9.17L11.293 12.7"></path>
-                            </svg>
-                        </div>
-                        <div class="tech-node node-2" title="Neural Network">
-                            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 113.182 0l2.561 4.455c.2.35.07.8-.3 1a.75.75 0 01-.37.1H8.88a.76.76 0 01-.67-.42l-1.847-3.235z"></path>
-                            </svg>
+                            <img src="assets/profile.png" alt="L. Annamalai - Profile Photo" class="hero-image" id="hero-visual">
                         </div>
                     </div>
                 </div>
@@ -544,20 +540,20 @@
                     <div class="glass-card contact-form-panel animate-on-scroll">
                         <form class="contact-form" id="contact-form">
                             <div class="form-group">
-                                <label for="form-name">Name</label>
-                                <input type="text" id="form-name" class="form-input" placeholder="Your Name" required>
+                                <label for="form-name">Full Name</label>
+                                <input type="text" id="form-name" name="from_name" class="form-input" placeholder="Your Full Name" autocomplete="name" required>
                             </div>
                             <div class="form-group">
-                                <label for="form-email">Email</label>
-                                <input type="email" id="form-email" class="form-input" placeholder="Your Email" required>
+                                <label for="form-email">Email Address</label>
+                                <input type="email" id="form-email" name="from_email" class="form-input" placeholder="Your Email Address" autocomplete="email" required>
                             </div>
                             <div class="form-group form-group-full">
                                 <label for="form-subject">Subject</label>
-                                <input type="text" id="form-subject" class="form-input" placeholder="Subject" required>
+                                <input type="text" id="form-subject" name="subject" class="form-input" placeholder="Subject" required>
                             </div>
                             <div class="form-group form-group-full">
                                 <label for="form-message">Message</label>
-                                <textarea id="form-message" class="form-input" placeholder="Write your message here..." required></textarea>
+                                <textarea id="form-message" name="message" class="form-input" placeholder="Write your message here..." required></textarea>
                             </div>
                             <button type="submit" class="btn submit-btn" id="form-submit-btn">
                                 Send Message
@@ -565,11 +561,11 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
                                 </svg>
                             </button>
-                            <div class="toast-notification toast-success" id="toast-success">
-                                Thank you! Your message has been sent successfully.
+                            <div class="toast-notification toast-success" id="toast-success" role="status" aria-live="polite">
+                                Message sent successfully! I'll get back to you soon.
                             </div>
-                            <div class="toast-notification toast-error" id="toast-error">
-                                Something went wrong. Please check your inputs and try again.
+                            <div class="toast-notification toast-error" id="toast-error" role="alert" aria-live="assertive">
+                                Message could not be sent. Please try again.
                             </div>
                         </form>
                     </div>
@@ -585,6 +581,8 @@
         </div>
     </footer>
 
+    <!-- EmailJS Browser SDK v4 -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
     <script src="script.js"></script>
 </body>
 </html>

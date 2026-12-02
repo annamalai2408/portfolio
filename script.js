@@ -108,66 +108,172 @@ document.addEventListener('DOMContentLoaded', () => {
                 observer.unobserve(entry.target);
             }
         });
-    }, observerObserver = observerOptions);
+    }, observerOptions);
 
     animateElements.forEach(element => {
         elementObserver.observe(element);
     });
 
     // ----------------------------------------------------
-    // Contact Form Logic (Simulation)
+    // EmailJS Configuration
+    // ----------------------------------------------------
+    const EMAILJS_CONFIG = {
+        PUBLIC_KEY: 'kWWevqd4UpxtIWwrB',
+        SERVICE_ID: 'service_dppi2c7',
+        TEMPLATE_ID: 'template_z6yx4gi'
+    };
+
+    const isEmailJSConfigured = () => {
+        const { PUBLIC_KEY, SERVICE_ID, TEMPLATE_ID } = EMAILJS_CONFIG;
+        return (
+            Boolean(PUBLIC_KEY && SERVICE_ID && TEMPLATE_ID) &&
+            !PUBLIC_KEY.startsWith('YOUR_') &&
+            !SERVICE_ID.startsWith('YOUR_') &&
+            !TEMPLATE_ID.startsWith('YOUR_')
+        );
+    };
+
+    if (typeof emailjs !== 'undefined' && isEmailJSConfigured()) {
+        emailjs.init({
+            publicKey: EMAILJS_CONFIG.PUBLIC_KEY
+        });
+    }
+
+    // ----------------------------------------------------
+    // Contact Form Logic (EmailJS Integration)
     // ----------------------------------------------------
     const contactForm = document.getElementById('contact-form');
+    const nameInput = document.getElementById('form-name');
+    const emailInput = document.getElementById('form-email');
+    const subjectInput = document.getElementById('form-subject');
+    const messageInput = document.getElementById('form-message');
     const submitBtn = document.getElementById('form-submit-btn');
     const toastSuccess = document.getElementById('toast-success');
     const toastError = document.getElementById('toast-error');
 
-    contactForm.addEventListener('submit', (e) => {
-        e.preventDefault();
+    const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+    let isSubmitting = false;
+    let toastTimer = null;
 
-        const name = document.getElementById('form-name').value.trim();
-        const email = document.getElementById('form-email').value.trim();
-        const subject = document.getElementById('form-subject').value.trim();
-        const message = document.getElementById('form-message').value.trim();
+    // Use custom validation feedback rather than browser default bubbles
+    contactForm.setAttribute('novalidate', '');
 
-        // Simple validation check
-        if (!name || !email || !subject || !message) {
-            showToast(toastError);
-            return;
-        }
-
-        // Lock form submit state
-        submitBtn.disabled = true;
-        const originalText = submitBtn.innerHTML;
-        submitBtn.innerHTML = `Sending... <svg class="spinner" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="animation: spin 1s linear infinite;"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.21 7.89M9 11l3 3L22 4"></path></svg>`;
-
-        // Simulate network API request delay (1.5 seconds)
-        setTimeout(() => {
-            submitBtn.disabled = false;
-            submitBtn.innerHTML = originalText;
-            
-            // Log for verification
-            console.log('Portfolio Contact Submit:', { name, email, subject, message });
-
-            // Show success alert, reset form
-            showToast(toastSuccess);
-            contactForm.reset();
-        }, 1500);
+    [nameInput, emailInput, subjectInput, messageInput].forEach(input => {
+        input.addEventListener('input', () => {
+            input.classList.remove('input-error');
+        });
     });
 
-    const showToast = (toastElement) => {
-        // Hide both toasts first
+    const showToast = (toastElement, messageText) => {
+        if (toastTimer) {
+            clearTimeout(toastTimer);
+        }
+
         toastSuccess.style.display = 'none';
         toastError.style.display = 'none';
 
-        // Show the desired toast
+        if (messageText) {
+            toastElement.textContent = messageText;
+        }
         toastElement.style.display = 'block';
 
-        // Auto-fadeout toast after 4 seconds
-        setTimeout(() => {
+        toastTimer = setTimeout(() => {
             toastElement.style.display = 'none';
-        }, 4000);
+        }, 5000);
     };
+
+    const validateForm = () => {
+        const name = nameInput.value.trim();
+        const email = emailInput.value.trim();
+        const subject = subjectInput.value.trim();
+        const message = messageInput.value.trim();
+
+        [nameInput, emailInput, subjectInput, messageInput].forEach(input => {
+            input.classList.remove('input-error');
+        });
+
+        let firstInvalid = null;
+
+        if (!name) {
+            nameInput.classList.add('input-error');
+            firstInvalid = firstInvalid || nameInput;
+        }
+        if (!email || !EMAIL_REGEX.test(email)) {
+            emailInput.classList.add('input-error');
+            firstInvalid = firstInvalid || emailInput;
+        }
+        if (!subject) {
+            subjectInput.classList.add('input-error');
+            firstInvalid = firstInvalid || subjectInput;
+        }
+        if (!message) {
+            messageInput.classList.add('input-error');
+            firstInvalid = firstInvalid || messageInput;
+        }
+
+        if (firstInvalid) {
+            firstInvalid.focus();
+            const errorMsg = (!email || !EMAIL_REGEX.test(email)) && name && subject && message
+                ? 'Please enter a valid email address.'
+                : 'Please fill in all required fields with a valid email.';
+            showToast(toastError, errorMsg);
+            return null;
+        }
+
+        return { name, email, subject, message };
+    };
+
+    contactForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        if (isSubmitting) {
+            return;
+        }
+
+        const formData = validateForm();
+        if (!formData) {
+            return;
+        }
+
+        // Prevent duplicate submissions & show loading feedback
+        isSubmitting = true;
+        submitBtn.disabled = true;
+        const originalBtnHTML = submitBtn.innerHTML;
+        submitBtn.innerHTML = `Sending message... <svg class="spinner" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="animation: spin 1s linear infinite;"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.21 7.89M9 11l3 3L22 4"></path></svg>`;
+
+        try {
+            if (typeof emailjs === 'undefined') {
+                throw new Error('EmailJS SDK failed to load.');
+            }
+            if (!isEmailJSConfigured()) {
+                throw new Error('EmailJS credentials are not configured yet.');
+            }
+
+            const templateParams = {
+                from_name: formData.name,
+                from_email: formData.email,
+                subject: formData.subject,
+                message: formData.message,
+                reply_to: formData.email
+            };
+
+            await emailjs.send(
+                EMAILJS_CONFIG.SERVICE_ID,
+                EMAILJS_CONFIG.TEMPLATE_ID,
+                templateParams
+            );
+
+            contactForm.reset();
+            showToast(toastSuccess, "Message sent successfully! I'll get back to you soon.");
+        } catch (error) {
+            console.error('EmailJS submission failed:', error);
+            showToast(toastError, 'Message could not be sent. Please try again.');
+        } finally {
+            isSubmitting = false;
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalBtnHTML;
+        }
+    });
 });
 
 // Adding spin style for loader dynamically if needed
